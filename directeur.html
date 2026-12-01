@@ -331,22 +331,19 @@ function buildYearRows(year){
   return rows;
 }
 
-/* Annees a proposer dans le selecteur : annee en cours -1/+1 (toujours visibles, meme
-   sans donnees, pour que les demandes deja planifiees sur l'annee suivante soient
-   consultables sans attendre le 1er janvier), plus toute annee reellement presente dans
-   les samedis enregistres ou les dates d'entree/sortie de l'effectif. */
+/* Annees a proposer dans le selecteur : annee en cours et annee suivante (toujours
+   visibles, meme sans donnees, pour que les demandes deja planifiees sur l'annee
+   suivante soient consultables sans attendre le 1er janvier), plus toute annee ou
+   un samedi tournant est reellement enregistre. On ne se base PAS sur les dates
+   d'entree/sortie de l'effectif : ces dates remontent parfois tres loin (anciennete
+   des collaborateurs), ce qui noierait le selecteur sous des annees sans aucun
+   interet pour le suivi des samedis tournants. */
 function candidateYears(){
   var now = new Date().getFullYear();
-  var years = {}; years[now]=true; years[now-1]=true; years[now+1]=true;
+  var years = {}; years[now]=true; years[now+1]=true;
   SAMEDIS.forEach(function(s){
     var d = excelOrIsoDate(s.date_samedi);
     if(d) years[d.getFullYear()]=true;
-  });
-  EFFECTIF.forEach(function(e){
-    var de = excelOrIsoDate(e.dateEntree);
-    var ds = excelOrIsoDate(e.dateSortie);
-    if(de) years[de.getFullYear()]=true;
-    if(ds) years[ds.getFullYear()]=true;
   });
   return Object.keys(years).map(Number).sort(function(a,b){return a-b;});
 }
