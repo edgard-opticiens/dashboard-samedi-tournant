@@ -331,13 +331,37 @@ function buildYearRows(year){
   return rows;
 }
 
+/* Annees a proposer dans le selecteur : annee en cours -1/+1 (toujours visibles, meme
+   sans donnees, pour que les demandes deja planifiees sur l'annee suivante soient
+   consultables sans attendre le 1er janvier), plus toute annee reellement presente dans
+   les samedis enregistres ou les dates d'entree/sortie de l'effectif. */
+function candidateYears(){
+  var now = new Date().getFullYear();
+  var years = {}; years[now]=true; years[now-1]=true; years[now+1]=true;
+  SAMEDIS.forEach(function(s){
+    var d = excelOrIsoDate(s.date_samedi);
+    if(d) years[d.getFullYear()]=true;
+  });
+  EFFECTIF.forEach(function(e){
+    var de = e.dateEntree ? new Date(e.dateEntree) : null;
+    var ds = e.dateSortie ? new Date(e.dateSortie) : null;
+    if(de && !isNaN(de)) years[de.getFullYear()]=true;
+    if(ds && !isNaN(ds)) years[ds.getFullYear()]=true;
+  });
+  return Object.keys(years).map(Number).sort(function(a,b){return a-b;});
+}
+function selectYear(y){
+  YEAR = y;
+  render();
+}
 function populateYears(){
-  // Toujours verrouillé sur l'année civile en cours (bascule automatiquement au 1er janvier)
-  YEAR = new Date().getFullYear();
-  var total = buildYearRows(YEAR).reduce(function(s,r){return s+r.n;},0);
+  var years = candidateYears();
   var box = document.getElementById('years');
-  box.innerHTML = '<div class="year-tile active" style="cursor:default">'+
-    '<div class="n">'+total+'</div><div class="l">Samedis pris en '+YEAR+'</div></div>';
+  box.innerHTML = years.map(function(y){
+    var total = buildYearRows(y).reduce(function(s,r){return s+r.n;},0);
+    return '<div class="year-tile'+(y===YEAR?' active':'')+'" onclick="selectYear('+y+')">'+
+      '<div class="n">'+total+'</div><div class="l">Samedis pris en '+y+'</div></div>';
+  }).join('');
 }
 
 function sortBy(key){
