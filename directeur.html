@@ -271,8 +271,8 @@ function buildYearRows(year){
 
   // Roster present at some point during the year
   var effectifAnnee = EFFECTIF.filter(function(e){
-    var de = e.dateEntree ? new Date(e.dateEntree) : null;
-    var ds = e.dateSortie ? new Date(e.dateSortie) : null;
+    var de = excelOrIsoDate(e.dateEntree);
+    var ds = excelOrIsoDate(e.dateSortie);
     if(!de) return false;
     if(de > dec31) return false;           // entre apres cette annee
     if(ds && ds < jan1) return false;      // sorti avant cette annee
@@ -285,8 +285,8 @@ function buildYearRows(year){
   });
 
   effectifAnnee.forEach(function(e){
-    var de = new Date(e.dateEntree);
-    var ds = e.dateSortie ? new Date(e.dateSortie) : null;
+    var de = excelOrIsoDate(e.dateEntree);
+    var ds = excelOrIsoDate(e.dateSortie);
     var start = de > jan1 ? de : jan1;
     var end = (ds && ds < dec31) ? ds : dec31;
     var joursPresence = Math.max(0, Math.round((end - start)/86400000) + 1);
@@ -343,10 +343,10 @@ function candidateYears(){
     if(d) years[d.getFullYear()]=true;
   });
   EFFECTIF.forEach(function(e){
-    var de = e.dateEntree ? new Date(e.dateEntree) : null;
-    var ds = e.dateSortie ? new Date(e.dateSortie) : null;
-    if(de && !isNaN(de)) years[de.getFullYear()]=true;
-    if(ds && !isNaN(ds)) years[ds.getFullYear()]=true;
+    var de = excelOrIsoDate(e.dateEntree);
+    var ds = excelOrIsoDate(e.dateSortie);
+    if(de) years[de.getFullYear()]=true;
+    if(ds) years[ds.getFullYear()]=true;
   });
   return Object.keys(years).map(Number).sort(function(a,b){return a-b;});
 }
