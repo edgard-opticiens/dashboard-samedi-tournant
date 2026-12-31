@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Espace directeur — Samedis tournants</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#C9A84C;--dk:#1A1A1A;--md:#666;--lt:#F9F7F2;--bd:#E0DCD0;--green:#27AE60;--orange:#E67E22;--red:#C0392B;--blue:#2980B9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#F2EFE8;min-height:100vh;padding:20px 14px 50px;color:var(--dk)}
+.hdr{max-width:1100px;margin:0 auto 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.hdr h1{font-family:'Playfair Display',serif;font-size:22px;color:var(--dk)}
+.hdr .sub{font-size:12px;color:var(--md);margin-top:2px}
+.refresh{background:var(--dk);color:#fff;border:none;padding:9px 18px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer}
+.refresh:hover{background:#333}
+
+#gate{position:fixed;inset:0;background:#F2EFE8;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.gate-box{background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.12);max-width:360px;width:100%;padding:30px 26px;text-align:center}
+.gate-box h2{font-family:'Playfair Display',serif;font-size:19px;margin-bottom:4px}
+.gate-box p{font-size:12.5px;color:#666;margin-bottom:18px}
+.gate-box select,.gate-box input{width:100%;padding:10px;border:1.5px solid var(--bd);border-radius:6px;margin-bottom:10px;font-size:13px;font-family:'DM Sans',sans-serif}
+.gate-box input{text-align:center;letter-spacing:.2em;font-size:15px}
+.gate-box button{width:100%;padding:11px;background:var(--dk);color:#fff;border:none;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer}
+#gateErr{color:var(--red);font-size:12px;margin-top:10px;min-height:16px}
+
+#app{display:none}
+.years{max-width:1100px;margin:0 auto 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.year-tile{background:#fff;border-radius:8px;padding:12px 16px;border-left:4px solid var(--g);cursor:pointer;transition:box-shadow .15s}
+.year-tile:hover{box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.year-tile.active{border-left-color:var(--dk);background:var(--lt)}
+.year-tile .n{font-family:'Playfair Display',serif;font-size:26px;font-weight:700}
+.year-tile .l{font-size:10.5px;color:var(--md);text-transform:uppercase;letter-spacing:.5px}
+.stats{max-width:1100px;margin:0 auto 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:#fff;border-radius:8px;padding:12px 16px;border-left:4px solid var(--blue)}
+.stat .n{font-family:'Playfair Display',serif;font-size:26px;font-weight:700}
+.stat .l{font-size:10.5px;color:var(--md);text-transform:uppercase;letter-spacing:.5px}
+.filters{max-width:1100px;margin:0 auto 16px;display:flex;gap:10px;flex-wrap:wrap}
+.filters input{border:1.5px solid var(--bd);border-radius:6px;padding:7px 12px;font-size:12px;font-family:'DM Sans',sans-serif;background:#fff}
+table{max-width:1100px;margin:0 auto;width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.07)}
+th{background:var(--dk);color:#fff;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;padding:11px 12px;text-align:left;cursor:pointer;user-select:none}
+th:hover{background:#333}
+td{padding:11px 12px;font-size:12.5px;border-bottom:1px solid var(--bd);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--lt)}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10.5px;font-weight:700}
+.b-actif{background:#E8F4E8;color:var(--green)}
+.b-sorti{background:#F1EAD6;color:var(--dk)}
+.b-nouveau{background:#FFF3CD;color:#856404}
+.presence{font-size:11.5px;color:var(--md)}
+.empty{max-width:1100px;margin:40px auto;text-align:center;color:var(--md);font-size:13px}
+.foot{max-width:1100px;margin:14px auto 0;font-size:11px;color:var(--md);line-height:1.6}
+.hdrBtns{display:flex;gap:10px;flex-wrap:wrap}
+.addBtn{background:var(--g);color:#1A1A1A;border:none;padding:9px 18px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer}
+.addBtn:hover{background:#b8963f}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modalBox{background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.2);max-width:420px;width:100%;padding:28px 26px;max-height:90vh;overflow-y:auto}
+.modalBox h2{font-family:'Playfair Display',serif;font-size:19px;margin-bottom:4px}
+.modalBox .sub{font-size:12px;color:var(--md);margin-bottom:18px}
+.formRow{margin-bottom:12px}
+.formRow label{display:block;font-size:11px;font-weight:600;color:var(--md);text-transform:uppercase;letter-spacing:.3px;margin-bottom:5px}
+.formRow input,.formRow select,.formRow textarea{width:100%;padding:9px 11px;border:1.5px solid var(--bd);border-radius:6px;font-size:13px;font-family:'DM Sans',sans-serif}
+.formRow textarea{resize:vertical}
+.formRow2{display:flex;gap:10px}
+.formRow2 .formRow{flex:1}
+.modalBtns{display:flex;gap:10px;margin-top:18px}
+.btnCancel{flex:1;background:#fff;border:1.5px solid var(--bd);color:var(--dk);padding:11px;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer}
+.btnSave{flex:1;background:#1A1A1A;color:#fff;border:none;padding:11px;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer}
+.btnSave:disabled{opacity:.6;cursor:default}
+.formErr{color:var(--red);font-size:12px;margin-top:4px;display:none}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#1A1A1A;color:#fff;padding:12px 22px;border-radius:8px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.dates-list{margin-top:4px;display:flex;flex-wrap:wrap}
+.tag-date{display:inline-flex;align-items:center;gap:4px;background:var(--lt);border:1px solid var(--bd);border-radius:12px;padding:2px 8px;margin:2px 4px 2px 0;font-size:11px;white-space:nowrap}
+.tag-date button{border:none;background:none;color:var(--red);cursor:pointer;font-weight:700;padding:0;font-size:12px;line-height:1}
+.tag-date button:hover{color:#861f14}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="gate-box">
+    <h2>Espace directeur</h2>
+    <p>Sélectionnez votre magasin et saisissez votre code directeur</p>
+    <select id="gateSoc"><option value="">— Choisir un magasin —</option></select>
+    <input type="password" id="gatePin" placeholder="Code directeur" maxlength="6">
+    <button type="button" onclick="tryGate()">Accéder</button>
+    <div id="gateErr"></div>
+  </div>
+</div>
+
+<div id="app">
+
+<div class="hdr">
+  <div>
+    <h1>Samedis tournants — <span id="dirMagasin"></span></h1>
+    <div class="sub" id="lastUpdate">Chargement...</div>
+  </div>
+  <div class="hdrBtns">
+    <button class="addBtn" onclick="openAddModal()">+ Noter un samedi tournant</button>
+    <button class="refresh" onclick="load()">↻ Actualiser</button>
+    <button class="refresh" id="dirLogout" onclick="dirLogout()" style="display:none;background:#fff;color:#1A1A1A;border:1px solid #E0DCD0">Changer de magasin</button>
+  </div>
+</div>
+
+<div class="modal" id="mdlAdd">
+  <div class="modalBox">
+    <h2>Noter un samedi tournant</h2>
+    <div class="sub">Enregistre directement un échange déjà accordé pour un collaborateur de ce magasin — il apparaît aussitôt dans le tableau ci-dessous.</div>
+    <div class="formRow">
+      <label>Collaborateur</label>
+      <select id="addCollab"><option value="">— Choisir —</option></select>
+    </div>
+    <div class="formRow"><label>Samedi non travaillé</label><input type="date" id="addSamedi"></div>
+    <div class="formRow">
+      <label>Jour de repos échangé (travaillé)</label>
+      <div style="display:flex;gap:14px;margin-bottom:8px;font-size:12px;font-weight:500">
+        <label style="display:flex;align-items:center;gap:5px;text-transform:none;font-weight:500"><input type="radio" name="reposMode" value="entier" checked onchange="updateReposModeUI()"> Journée entière</label>
+        <label style="display:flex;align-items:center;gap:5px;text-transform:none;font-weight:500"><input type="radio" name="reposMode" value="demi" onchange="updateReposModeUI()"> Deux demi-journées</label>
+      </div>
+      <div id="reposEntierBlk">
+        <input type="date" id="addRepos">
+      </div>
+      <div id="reposDemiBlk" style="display:none">
+        <div class="formRow2" style="margin-bottom:8px">
+          <div class="formRow" style="margin-bottom:0"><input type="date" id="addRepos1"><select id="addRepos1Per" style="margin-top:6px"><option value="matin">Matin</option><option value="apresmidi">Après-midi</option></select></div>
+          <div class="formRow" style="margin-bottom:0"><input type="date" id="addRepos2"><select id="addRepos2Per" style="margin-top:6px"><option value="matin">Matin</option><option value="apresmidi">Après-midi</option></select></div>
+        </div>
+      </div>
+    </div>
+    <div class="formRow"><label>Commentaire (facultatif)</label><textarea id="addComment" rows="2"></textarea></div>
+    <div class="formErr" id="addErr"></div>
+    <div class="modalBtns">
+      <button class="btnCancel" type="button" onclick="closeAddModal()">Annuler</button>
+      <button class="btnSave" type="button" id="addSaveBtn" onclick="submitManualSamedi()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="years" id="years"></div>
+<div class="stats" id="stats"></div>
+
+<div class="filters">
+  <input type="text" id="fSearch" placeholder="Rechercher un collaborateur..." oninput="render()">
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th onclick="sortBy('collaborateur')">Collaborateur</th>
+      <th onclick="sortBy('presenceLabel')">Présence en <span id="thYear"></span></th>
+      <th onclick="sortBy('n')">Samedis pris</th>
+      <th onclick="sortBy('taux')">Taux annualisé</th>
+    </tr>
+  </thead>
+  <tbody id="rows"></tbody>
+</table>
+<div class="empty" id="empty" style="display:none">Aucun collaborateur trouvé pour cette année.</div>
+<div class="foot" id="foot"></div>
+
+</div>
+
+<script>
+/* ============================ CONFIG ============================ */
+var N8N_AUTH_LOGIN = 'https://edgard-opticiens.app.n8n.cloud/webhook/auth-login';
+var N8N_AUTH_READ  = 'https://edgard-opticiens.app.n8n.cloud/webhook/secure-read';
+
+// Magasins Edgard (le samedi tournant ne concerne pas GdO). Les codes ne sont plus dans cette page : ils sont vérifiés par le serveur.
+var MAGASINS = ["ANGO","BIARRO","BORDO","CAENPO","GIRO","HAVRO","JISAM","LYONO","MANSO","MARSEILLO","NANCEO","NANTO","NICEO","ORLO","REIMO","STRABO","TURO"];
+
+function normSoc(s){ return (s||'').toString().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z]/g,'').toUpperCase(); }
+function normNom(s){ return (s||'').toString().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z]/g,'').toUpperCase(); }
+function cle(nom,prenom){ return normNom(nom)+'|'+normNom(prenom); }
+
+var LOCKED_SOCIETE = null;
+
+/* ===== Connexion sécurisée =====
+   Le code est vérifié par le serveur (n8n) ; la page ne garde qu'un jeton de session (30 jours) et non le code.
+   Les données ne sont lues qu'avec ce jeton, et le serveur ne renvoie que celles du magasin connecté. */
+var AUTH_KEY = 'edgard_auth_v2';
+function authGet(){
+  try{
+    var o = JSON.parse(localStorage.getItem(AUTH_KEY)||'null');
+    if(!o || !o.token || !o.magasin) return null;
+    if(Number(o.expire) <= Date.now()){ authClear(); return null; }
+    return o;
+  }catch(e){ return null; }
+}
+function authSave(o){ try{ localStorage.setItem(AUTH_KEY, JSON.stringify(o)); }catch(e){} }
+function authClear(){ try{ localStorage.removeItem(AUTH_KEY); }catch(e){} }
+function authPost(url, body){
+  return fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
+    .then(function(r){ return r.json().catch(function(){ return {ok:false, error:'reponse'}; }).then(function(j){ j.httpStatus = r.status; return j; }); });
+}
+function authLogin(role, magasin, code){
+  return authPost(N8N_AUTH_LOGIN, {role:role, magasin:magasin, code:code});
+}
+/* Lecture protégée : renvoie le contenu de la source ; si la session n'est plus valide, retour à l'écran de connexion */
+function authRead(source, params){
+  var a = authGet();
+  if(!a) return Promise.reject(new Error('session'));
+  return authPost(N8N_AUTH_READ, {token:a.token, source:source, params:params||{}}).then(function(j){
+    if(j && j.ok) return j.resultat || {};
+    if(j && (j.error==='session' || j.httpStatus===401)){ authClear(); location.reload(); }
+    throw new Error((j && j.error) || 'lecture');
+  });
+}
+function dirLogout(){
+  var a = authGet();
+  authClear();
+  location.reload();
+}
+
+function initGate(){
+  var sel = document.getElementById('gateSoc');
+  MAGASINS.slice().sort().forEach(function(code){
+    var o = document.createElement('option');
+    o.value = code; o.textContent = code;
+    sel.appendChild(o);
+  });
+}
+var GATE_BUSY = false;
+function tryGate(){
+  if(GATE_BUSY) return;
+  var soc = document.getElementById('gateSoc').value;
+  var pin = document.getElementById('gatePin').value.trim();
+  var err = document.getElementById('gateErr');
+  if(!soc){ err.textContent = 'Choisissez votre magasin.'; return; }
+  if(!pin){ err.textContent = 'Saisissez votre code.'; return; }
+  GATE_BUSY = true; err.textContent = 'Vérification…';
+  authLogin('DIR', soc, pin).then(function(j){
+    GATE_BUSY = false;
+    if(j && j.ok){
+      authSave({token:j.token, role:j.role, magasin:j.magasin, expire:j.expire});
+      err.textContent = '';
+      entrerDirecteur(soc);
+    } else if(j && j.error==='verrouille'){
+      err.textContent = 'Trop d\'essais. Réessayez dans ' + (j.minutes||15) + ' min.';
+      document.getElementById('gatePin').value='';
+    } else if(j && j.error==='incorrect'){
+      err.textContent = 'Code incorrect.'; document.getElementById('gatePin').value='';
+    } else {
+      err.textContent = 'Connexion impossible pour le moment — réessayez.';
+    }
+  }).catch(function(){
+    GATE_BUSY = false;
+    err.textContent = 'Connexion impossible pour le moment — réessayez.';
+  });
+}
+function entrerDirecteur(soc){
+  LOCKED_SOCIETE = soc;
+  var lo=document.getElementById('dirLogout'); if(lo) lo.style.display='';
+  document.getElementById('dirMagasin').textContent = soc;
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  load();
+  /* Rechargement toutes les 60 min (au lieu de 5), et seulement si la page est affichée : un onglet
+     oublié ouvert consommait 2 exécutions n8n toutes les 5 minutes. Au retour sur l'onglet après
+     plus d'une heure, les données sont relues tout de suite. (2026-12-24) */
+  var AUTOREFRESH_MS = 3600000, dernier = Date.now();
+  function recharger(){
+    if (document.visibilityState !== 'visible' || Date.now() - dernier < AUTOREFRESH_MS - 1000) return;
+    dernier = Date.now(); load();
+  }
+  setInterval(recharger, AUTOREFRESH_MS);
+  document.addEventListener('visibilitychange', recharger);
+}
+document.getElementById('gatePin').addEventListener('keydown', function(e){ if(e.key==='Enter') tryGate(); });
+
+/* ============================ DONNEES ============================ */
+var SAMEDIS = [];    // demandes validees, ce magasin
+var EFFECTIF = [];   // effectif (actifs + sortis), ce magasin
+var YEAR = new Date().getFullYear();
+var SORT = {key:'collaborateur', dir:1};
+
+function excelOrIsoDate(v){
+  if(v===''||v===null||v===undefined)return null;
+  if(typeof v==='number'||/^\d+(\.\d+)?$/.test(v)){
+    return new Date((Number(v)-25569)*86400000);
+  }
+  var d=new Date(v);
+  return isNaN(d)?null:d;
+}
+function isLeap(y){ return (y%4===0 && y%100!==0) || y%400===0; }
+function daysInYear(y){ return isLeap(y)?366:365; }
+function fmtD(d){ return d ? d.toLocaleDateString('fr-FR') : '-'; }
+
+function buildYearRows(year){
+  var jan1 = new Date(year,0,1), dec31 = new Date(year,11,31);
+  var rows = [];
+
+  // Roster present at some point during the year
+  var effectifAnnee = EFFECTIF.filter(function(e){
+    var de = excelOrIsoDate(e.dateEntree);
+    var ds = excelOrIsoDate(e.dateSortie);
+    if(!de) return false;
+    if(de > dec31) return false;           // entre apres cette annee
+    if(ds && ds < jan1) return false;      // sorti avant cette annee
+    return true;
+  });
+
+  var samedisAnnee = SAMEDIS.filter(function(s){
+    var d = excelOrIsoDate(s.date_samedi);
+    return d && d.getFullYear()===year;
+  });
+
+  effectifAnnee.forEach(function(e){
+    var de = excelOrIsoDate(e.dateEntree);
+    var ds = excelOrIsoDate(e.dateSortie);
+    var start = de > jan1 ? de : jan1;
+    var end = (ds && ds < dec31) ? ds : dec31;
+    var joursPresence = Math.max(0, Math.round((end - start)/86400000) + 1);
+    var ratio = joursPresence / daysInYear(year);
+
+    var k = cle(e.nom, e.prenom);
+    var entries = samedisAnnee.filter(function(s){ return cle(s.nom, s.prenom)===k; });
+    var n = entries.length;
+    var taux = ratio > 0 ? (n / ratio) : null;
+
+    var presenceLabel;
+    if(de <= jan1 && (!ds || ds >= dec31)){
+      presenceLabel = 'Toute l\'année';
+    } else {
+      var bits = [];
+      if(de > jan1) bits.push('depuis le '+fmtD(de));
+      if(ds && ds <= dec31) bits.push('jusqu\'au '+fmtD(ds));
+      presenceLabel = bits.join(', ');
+    }
+
+    rows.push({
+      collaborateur: (e.prenom||'')+' '+(e.nom||''),
+      cle:k, presenceLabel:presenceLabel, n:n, taux:taux,
+      actif:e.actif, joursPresence:joursPresence, entries:entries
+    });
+  });
+
+  // Demandes de collaborateurs introuvables dans l'effectif (garde-fou)
+  var clesConnues = {}; rows.forEach(function(r){ clesConnues[r.cle]=true; });
+  var orphelins = {};
+  samedisAnnee.forEach(function(s){
+    var k = cle(s.nom, s.prenom);
+    if(clesConnues[k]) return;
+    orphelins[k] = orphelins[k] || {collaborateur:(s.prenom||'')+' '+(s.nom||''), cle:k, n:0, entries:[]};
+    orphelins[k].n += 1;
+    orphelins[k].entries.push(s);
+  });
+  Object.values(orphelins).forEach(function(o){
+    rows.push({collaborateur:o.collaborateur, cle:o.cle, presenceLabel:'Non trouvé dans l\'effectif', n:o.n, taux:null, actif:null, joursPresence:null, entries:o.entries});
+  });
+
+  return rows;
+}
+
+/* Annees a proposer dans le selecteur : annee en cours et annee suivante (toujours
+   visibles, meme sans donnees, pour que les demandes deja planifiees sur l'annee
+   suivante soient consultables sans attendre le 1er janvier), plus toute annee ou
+   un samedi tournant est reellement enregistre. On ne se base PAS sur les dates
+   d'entree/sortie de l'effectif : ces dates remontent parfois tres loin (anciennete
+   des collaborateurs), ce qui noierait le selecteur sous des annees sans aucun
+   interet pour le suivi des samedis tournants. */
+function candidateYears(){
+  var now = new Date().getFullYear();
+  var years = {}; years[now]=true; years[now+1]=true;
+  SAMEDIS.forEach(function(s){
+    var d = excelOrIsoDate(s.date_samedi);
+    if(d) years[d.getFullYear()]=true;
+  });
+  return Object.keys(years).map(Number).sort(function(a,b){return a-b;});
+}
+function selectYear(y){
+  YEAR = y;
+  render();
+}
+function populateYears(){
+  var years = candidateYears();
+  var box = document.getElementById('years');
+  box.innerHTML = years.map(function(y){
+    var total = buildYearRows(y).reduce(function(s,r){return s+r.n;},0);
+    return '<div class="year-tile'+(y===YEAR?' active':'')+'" onclick="selectYear('+y+')">'+
+      '<div class="n">'+total+'</div><div class="l">Samedis pris en '+y+'</div></div>';
+  }).join('');
+}
+
+function sortBy(key){
+  if(SORT.key===key) SORT.dir*=-1; else { SORT.key=key; SORT.dir=1; }
+  render();
+}
+
+function render(){
+  populateYears();
+  document.getElementById('thYear').textContent = YEAR;
+  var search = document.getElementById('fSearch').value.toLowerCase();
+  var rows = buildYearRows(YEAR).filter(function(r){
+    return !search || r.collaborateur.toLowerCase().includes(search);
+  });
+
+  var totalPris = rows.reduce(function(s,r){return s+r.n;},0);
+  var nbCollab = rows.length;
+  var moyenne = nbCollab ? (totalPris/nbCollab) : 0;
+  document.getElementById('stats').innerHTML =
+    '<div class="stat" style="border-color:#C9A84C"><div class="n">'+totalPris+'</div><div class="l">Samedis pris en '+YEAR+'</div></div>'+
+    '<div class="stat" style="border-color:#2980B9"><div class="n">'+nbCollab+'</div><div class="l">Collaborateurs (effectif '+YEAR+')</div></div>'+
+    '<div class="stat" style="border-color:#27AE60"><div class="n">'+moyenne.toFixed(1)+'</div><div class="l">Moyenne par collaborateur</div></div>';
+
+  rows.sort(function(a,b){
+    var k=SORT.key, dir=SORT.dir;
+    var va=a[k], vb=b[k];
+    if(va===null||va===undefined) va = (k==='taux'||k==='n') ? -1 : '';
+    if(vb===null||vb===undefined) vb = (k==='taux'||k==='n') ? -1 : '';
+    if(typeof va==='string') va=va.toLowerCase();
+    if(typeof vb==='string') vb=vb.toLowerCase();
+    return va<vb?-1*dir:va>vb?1*dir:0;
+  });
+
+  var tbody = document.getElementById('rows');
+  if(!rows.length){
+    tbody.innerHTML='';
+    document.getElementById('empty').style.display='block';
+    document.getElementById('foot').textContent='';
+    return;
+  }
+  document.getElementById('empty').style.display='none';
+  document.getElementById('foot').innerHTML = rows.length+' collaborateur(s) présent(s) au moins un jour en '+YEAR+
+    ' dans ce magasin. Le <b>taux annualisé</b> ramène le nombre de samedis pris à une année complète de présence '+
+    '(entrées/sorties en cours d\'année prises en compte), pour comparer équitablement des collaborateurs présents des durées différentes.';
+
+  tbody.innerHTML = rows.map(function(r){
+    var statutBadge = r.actif===true ? '<span class="badge b-actif">Actif</span>'
+      : r.actif===false ? '<span class="badge b-sorti">Sorti</span>'
+      : '<span class="badge b-nouveau">?</span>';
+    var datesHtml = (r.entries||[]).slice().sort(function(a,b){
+      return (excelOrIsoDate(a.date_samedi)||0) - (excelOrIsoDate(b.date_samedi)||0);
+    }).map(function(s){
+      var label = fmtD(excelOrIsoDate(s.date_samedi));
+      var idEsc = String(s.id).replace(/'/g,"\\'").replace(/"/g,'&quot;');
+      var labelEsc = label.replace(/'/g,"\\'");
+      return '<span class="tag-date">'+label+
+        '<button type="button" onclick="deleteSamedi(\''+idEsc+'\',\''+labelEsc+'\',\''+r.collaborateur.replace(/'/g,"\\'")+'\')" title="Supprimer ce samedi (annulation)">✕</button></span>';
+    }).join('');
+    return '<tr>'+
+      '<td><strong>'+r.collaborateur+'</strong> '+statutBadge+'</td>'+
+      '<td class="presence">'+r.presenceLabel+'</td>'+
+      '<td>'+r.n+(datesHtml?'<div class="dates-list">'+datesHtml+'</div>':'')+'</td>'+
+      '<td>'+(r.taux===null?'-':r.taux.toFixed(1)+' /an')+'</td>'+
+    '</tr>';
+  }).join('');
+}
+
+var LOAD_PROMISE = null;
+
+function load(){
+  document.getElementById('lastUpdate').textContent='Chargement...';
+  LOAD_PROMISE = Promise.all([
+    authRead('samedis'),
+    authRead('effectif')
+  ]).then(function(results){
+    var rawSamedis = Array.isArray(results[0]) ? results[0] : (results[0].data||[]);
+    var rawEffectif = Array.isArray(results[1]) ? results[1] : (results[1].data||[]);
+    SAMEDIS = rawSamedis.filter(function(s){
+      return s.statut==='valide' && normSoc(s.societe)===LOCKED_SOCIETE;
+    });
+    EFFECTIF = rawEffectif.filter(function(e){
+      return normSoc(e.societe)===LOCKED_SOCIETE;
+    });
+    document.getElementById('lastUpdate').textContent='Mis à jour le '+new Date().toLocaleString('fr-FR');
+    render();
+  }).catch(function(e){
+    document.getElementById('lastUpdate').textContent='Erreur de chargement — réessayez plus tard';
+    console.error(e);
+  });
+  return LOAD_PROMISE;
+}
+
+/* ─── Ajout manuel d'un samedi tournant déjà accordé ───
+   Remplace l'ancien circuit de demande en ligne (collaborateur → directeur → RH,
+   avec signature et e-mails) : le directeur note ici directement le samedi non
+   travaillé, et l'enregistrement est envoyé au même webhook que l'ancien outil,
+   déjà au statut "valide", donc compté immédiatement dans le tableau d'équité
+   ci-dessus — sans étape intermédiaire. */
+var N8N_LOG_SAMEDI = 'https://edgard-opticiens.app.n8n.cloud/webhook/log-samedi-tournant';
+var N8N_DELETE_SAMEDI = 'https://edgard-opticiens.app.n8n.cloud/webhook/samedi-tournant-supprimer-manuelle';
+
+function toast(m,ms){
+  var t=document.getElementById('toast');
+  t.textContent=m;t.classList.add('show');
+  clearTimeout(t._h);
+  t._h=setTimeout(function(){t.classList.remove('show')},ms||3500);
+}
+function populateCollabSelect(){
+  var sel=document.getElementById('addCollab');
+  // Uniquement les collaborateurs encore sous contrat : un samedi tournant ne se
+  // note pas rétroactivement pour quelqu'un qui a quitté le magasin.
+  var list=EFFECTIF.filter(function(e){ return e.actif===true; }).sort(function(a,b){
+    var an=(a.nom||'')+(a.prenom||''), bn=(b.nom||'')+(b.prenom||'');
+    return an.localeCompare(bn);
+  });
+  sel.innerHTML='<option value="">— Choisir —</option>'+list.map(function(e){
+    var val=(e.nom||'')+'|'+(e.prenom||'');
+    var label=(e.prenom||'')+' '+(e.nom||'');
+    return '<option value="'+val.replace(/"/g,'&quot;')+'">'+label.replace(/</g,'&lt;')+'</option>';
+  }).join('');
+}
+function updateReposModeUI(){
+  var mode=(document.querySelector('input[name="reposMode"]:checked')||{}).value||'entier';
+  document.getElementById('reposEntierBlk').style.display = mode==='entier' ? 'block' : 'none';
+  document.getElementById('reposDemiBlk').style.display = mode==='demi' ? 'block' : 'none';
+}
+function openAddModal(){
+  if(!LOCKED_SOCIETE)return;
+  document.getElementById('addSamedi').value='';
+  document.getElementById('addRepos').value='';
+  document.getElementById('addRepos1').value='';
+  document.getElementById('addRepos2').value='';
+  document.getElementById('addRepos1Per').value='matin';
+  document.getElementById('addRepos2Per').value='apresmidi';
+  document.getElementById('addComment').value='';
+  var entierRadio=document.querySelector('input[name="reposMode"][value="entier"]');
+  if(entierRadio)entierRadio.checked=true;
+  updateReposModeUI();
+  var err=document.getElementById('addErr'); err.style.display='none'; err.textContent='';
+  document.getElementById('mdlAdd').classList.add('show');
+
+  var sel=document.getElementById('addCollab');
+  var nbActifs=EFFECTIF.filter(function(e){ return e.actif===true; }).length;
+  if(nbActifs){
+    sel.disabled=false;
+    populateCollabSelect();
+    return;
+  }
+  // Le chargement initial (ou un rechargement) est peut-être encore en cours : on attend
+  // plutôt que d'afficher une liste vide, qui donnait l'impression qu'aucun collaborateur
+  // n'existait pour le magasin.
+  sel.disabled=true;
+  sel.innerHTML='<option value="">Chargement des collaborateurs...</option>';
+  (LOAD_PROMISE || load()).then(function(){
+    sel.disabled=false;
+    populateCollabSelect();
+    if(!EFFECTIF.filter(function(e){ return e.actif===true; }).length){
+      err.textContent='Aucun collaborateur actif trouvé pour ce magasin. Cliquez sur "↻ Actualiser" puis réessayez.';
+      err.style.display='block';
+    }
+  });
+}
+function closeAddModal(){ document.getElementById('mdlAdd').classList.remove('show'); }
+document.getElementById('mdlAdd').addEventListener('click',function(e){ if(e.target===this) closeAddModal(); });
+
+function submitManualSamedi(){
+  var err=document.getElementById('addErr');
+  err.style.display='none'; err.textContent='';
+
+  var collabVal=document.getElementById('addCollab').value;
+  var samedi=document.getElementById('addSamedi').value;
+  var commentaire=document.getElementById('addComment').value.trim();
+  var reposMode=(document.querySelector('input[name="reposMode"]:checked')||{}).value||'entier';
+
+  if(!collabVal||!samedi){
+    err.textContent='Choisissez le collaborateur et la date du samedi non travaillé.';
+    err.style.display='block';
+    return;
+  }
+
+  var repos='', repos2='', periodeRepos='', periodeRepos2='';
+  if(reposMode==='demi'){
+    repos=document.getElementById('addRepos1').value;
+    repos2=document.getElementById('addRepos2').value;
+    periodeRepos=document.getElementById('addRepos1Per').value;
+    periodeRepos2=document.getElementById('addRepos2Per').value;
+    if(!repos||!repos2){
+      err.textContent='Renseignez les deux dates des demi-journées de repos échangées.';
+      err.style.display='block';
+      return;
+    }
+  } else {
+    repos=document.getElementById('addRepos').value;
+  }
+
+  var parts=collabVal.split('|');
+  var nom=parts[0], prenom=parts[1];
+  var id=LOCKED_SOCIETE+'_'+nom+'_'+prenom+'_'+samedi;
+  var exists=SAMEDIS.some(function(s){ return s.id===id; });
+  if(exists && !confirm('Un samedi du '+samedi+' est déjà enregistré pour '+prenom+' '+nom+'. Continuer écrasera cet enregistrement. Continuer ?')){
+    return;
+  }
+
+  var btn=document.getElementById('addSaveBtn');
+  btn.disabled=true; btn.textContent='Enregistrement...';
+
+  var payload={
+    id:id, date_creation:new Date().toISOString(), societe:LOCKED_SOCIETE,
+    nom:nom, prenom:prenom, type:'Samedi tournant',
+    date_samedi:samedi, date_repos:repos, date_repos2:repos2,
+    periode_repos:periodeRepos, periode_repos2:periodeRepos2,
+    commentaire:commentaire,
+    etape:'termine', statut:'valide',
+    en_attente_nom:'', en_attente_email:'', lien:'', responsable:'', motif_refus:''
+  };
+  var _a = authGet(); if(_a) payload.token = _a.token;
+
+  fetch(N8N_LOG_SAMEDI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json().catch(function(){return {};}); })
+    .then(function(){
+      closeAddModal();
+      toast('Samedi tournant enregistré ✓');
+      load();
+    })
+    .catch(function(e){
+      console.error(e);
+      err.textContent='Erreur lors de l\'enregistrement — réessayez.';
+      err.style.display='block';
+    })
+    .finally(function(){
+      btn.disabled=false; btn.textContent='Enregistrer';
+    });
+}
+
+/* ─── Suppression d'un samedi tournant (annulation) ─── */
+function deleteSamedi(id, dateLabel, collaborateur){
+  if(!confirm('Supprimer le samedi tournant du '+dateLabel+' pour '+collaborateur+' ?\nCette action est définitive.')) return;
+  fetch(N8N_DELETE_SAMEDI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id, token:(authGet()||{}).token||''})})
+    .then(function(r){ return r.json().catch(function(){return {};}); })
+    .then(function(res){
+      if(res && res.ok===false){ toast('Erreur : '+(res.error||'suppression impossible')); return; }
+      toast('Samedi tournant supprimé ✓');
+      load();
+    })
+    .catch(function(e){
+      console.error(e);
+      toast('Erreur lors de la suppression — réessayez.');
+    });
+}
+
+initGate();
+(function(){ var a = authGet(); if(a && a.role==='DIR' && MAGASINS.indexOf(String(a.magasin).toUpperCase())>=0) entrerDirecteur(String(a.magasin).toUpperCase()); })();
+</script>
+</body>
+</html>
